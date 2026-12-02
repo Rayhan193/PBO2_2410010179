@@ -5,6 +5,8 @@
 package frame;
 
 import CRUD.configdb;
+import java.sql.*;
+import javax.swing.table.DefaultTableModel;
 
 /**
  *
@@ -21,6 +23,35 @@ public class frameGejala extends javax.swing.JFrame {
         initComponents();
         this.setLocationRelativeTo(null);
         perintah = new configdb();
+        this.tampildata();
+    }
+    
+    private void tampildata(){
+        try {
+            Statement sql = perintah.getKoneksi().createStatement();
+            ResultSet data = sql.executeQuery("select * from gejala");
+            
+            DefaultTableModel modeltable = new DefaultTableModel();
+            modeltable.addColumn("ID");
+            modeltable.addColumn("ID Gejala");
+            modeltable.addColumn("Gejala");
+            modeltable.addColumn("ID Admin");
+            modeltable.addColumn("ID Penyakit");
+            
+            while (data.next()) {
+                Object[] baris = {
+                    data.getString("id"),
+                    data.getString("idgejala"),
+                    data.getString("gejala"),
+                    data.getString("id_admin"),
+                    data.getString("id_penyakit"),
+                };
+                modeltable.addRow(baris);
+                
+            }
+            tabelGejala.setModel(modeltable);
+        } catch (Exception e) {
+        }
     }
 
     /**
@@ -47,6 +78,8 @@ public class frameGejala extends javax.swing.JFrame {
         btSimpan = new javax.swing.JButton();
         btHapus = new javax.swing.JButton();
         btUbah = new javax.swing.JButton();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        tabelGejala = new javax.swing.JTable();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
@@ -76,6 +109,19 @@ public class frameGejala extends javax.swing.JFrame {
 
         btUbah.setText("UBAH");
         btUbah.addActionListener(this::btUbahActionPerformed);
+
+        tabelGejala.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane2.setViewportView(tabelGejala);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -116,8 +162,11 @@ public class frameGejala extends javax.swing.JFrame {
                                     .addComponent(txtgejala, javax.swing.GroupLayout.DEFAULT_SIZE, 202, Short.MAX_VALUE)))))
                     .addGroup(layout.createSequentialGroup()
                         .addGap(125, 125, 125)
-                        .addComponent(jLabel1)))
-                .addContainerGap(40, Short.MAX_VALUE))
+                        .addComponent(jLabel1))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(15, 15, 15)
+                        .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 382, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(20, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -149,7 +198,9 @@ public class frameGejala extends javax.swing.JFrame {
                     .addComponent(btSimpan)
                     .addComponent(btHapus)
                     .addComponent(btUbah))
-                .addContainerGap(86, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 206, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18))
         );
 
         pack();
@@ -163,6 +214,15 @@ public class frameGejala extends javax.swing.JFrame {
         String idAdmin = txtAdmin.getText();
         String idPenyakit = txtPenyakit.getText();
         perintah.simpangejala(id, idg, gjl, idAdmin, idPenyakit);
+        
+        this.tampildata();
+        
+        txtID.setText("");
+        txtgejala.setText("");
+        jtxtGejala.setText("");
+        txtAdmin.setText("");
+        txtPenyakit.setText("");
+        txtID.requestFocus();
     }//GEN-LAST:event_btSimpanActionPerformed
 
     private void btUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btUbahActionPerformed
@@ -173,11 +233,15 @@ public class frameGejala extends javax.swing.JFrame {
         String idAdmin = txtAdmin.getText();
         String idPenyakit = txtPenyakit.getText();
         perintah.ubahgejala(id, idg, gjl, idAdmin, idPenyakit);
+        
+        this.tampildata();
     }//GEN-LAST:event_btUbahActionPerformed
 
     private void btHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btHapusActionPerformed
         // TODO add your handling code here:
         perintah.hapusgejala(txtID.getText());
+        
+        this.tampildata();
     }//GEN-LAST:event_btHapusActionPerformed
 
     /**
@@ -216,7 +280,9 @@ public class frameGejala extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JTextArea jtxtGejala;
+    private javax.swing.JTable tabelGejala;
     private javax.swing.JTextField txtAdmin;
     private javax.swing.JTextField txtID;
     private javax.swing.JTextField txtPenyakit;
